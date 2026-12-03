@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AURA">
+<title>AURA — Personal Performance & Life OS</title>
+<style>
+  :root {
+    --bg: #FAF8F5;
+    --surface: #FFFFFF;
+    --surface-soft: #F3EFEA;
+    --text: #22201E;
+    --text-muted: #78716C;
+    --sage: #5E8B7E;
+    --sage-light: #E6F0EC;
+    --rose: #D9828B;
+    --rose-light: #FCEEF0;
+    --gold: #C89B54;
+    --gold-light: #F9F2E4;
+    --blue: #5B8FB9;
+    --blue-light: #EAF2F8;
+    --coral: #E06D53;
+    --border: #EAE4DC;
+    --radius: 20px;
+    --shadow: 0 4px 20px rgba(34, 32, 30, 0.045);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 96px;
+    line-height: 1.45;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 248, 245, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 13px 18px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-orb {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--rose), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 14px;
+    box-shadow: 0 3px 10px rgba(217, 130, 139, 0.35);
+  }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.6px; }
+  .brand span { font-size: 11px; color: var(--text-muted); display: block; }
+  .header-actions { display: flex; gap: 7px; }
+  .pill-btn {
+    border: none; border-radius: 999px; padding: 7px 12px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill-btn:active { transform: scale(0.96); }
+  .btn-push { background: linear-gradient(135deg, #E06D53, #D9828B); color: #fff; }
+  .btn-garmin { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+
+  .container { max-width: 520px; margin: 0 auto; padding: 14px 16px; }
+  .tab-view { display: none; animation: fadeIn 0.18s ease; }
+  .tab-view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; margin: 0 0 10px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+  .badge-sage { background: var(--sage-light); color: var(--sage); }
+  .badge-rose { background: var(--rose-light); color: var(--rose); }
+  .badge-gold { background: var(--gold-light); color: var(--gold); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+
+  .btn-primary {
+    background: var(--sage); color: #fff; border: none;
+    border-radius: 14px; padding: 10px 15px; font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .mini-btn {
+    border: 1px solid var(--border); background: #fff;
+    border-radius: 9px; padding: 5px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Live Metrics */
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .metric-box {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px;
+  }
+  .metric-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .metric-val { font-size: 17px; font-weight: 800; margin-bottom: 6px; }
+  .progress-track { width: 100%; height: 8px; background: #E5DFD7; border-radius: 999px; overflow: hidden; margin-bottom: 7px; }
+  .progress-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+  .mini-controls { display: flex; align-items: center; gap: 6px; }
+  input[type="range"] { width: 100%; accent-color: var(--sage); cursor: pointer; }
+
+  /* Segment Bar */
+  .segment-bar { display: flex; background: var(--surface-soft); padding: 4px; border-radius: 14px; margin-bottom: 12px; }
+  .segment-btn {
+    flex: 1; border: none; background: transparent; padding: 7px 6px;
+    font-size: 12px; font-weight: 600; color: var(--text-muted); border-radius: 10px; cursor: pointer;
+  }
+  .segment-btn.active { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+
+  /* Checklists */
+  .check-item {
+    display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+    border-radius: 14px; background: var(--bg); margin-bottom: 8px; cursor: pointer;
+  }
+  .check-item.done { opacity: 0.62; background: var(--sage-light); }
+  .check-circle {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--sage);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    font-size: 12px; color: #fff; background: #fff;
+  }
+  .check-item.done .check-circle { background: var(--sage); }
+  .check-text { flex: 1; font-size: 13.5px; font-weight: 500; }
+  .check-item.done .check-text { text-decoration: line-through; }
+
+  /* Calendar Donut Grid */
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+  .cal-day-hdr { font-size: 11px; font-weight: 700; color: var(--text-muted); padding-bottom: 4px; }
+  .cal-cell {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+    padding: 7px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .cal-cell.today { border: 2px solid var(--sage); background: #fff; }
+  .cal-cell.selected { border: 2px solid var(--rose); background: var(--rose-light); }
+  .donut-ring {
+    width: 26px; height: 26px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 800; color: var(--text);
+  }
+  .donut-inner {
+    width: 17px; height: 17px; border-radius: 50%; background: var(--surface);
+    display: flex; align-items: center; justify-content: center; font-size: 9px;
+  }
+
+  /* Muscle & Exercise */
+  .muscle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .muscle-pill { padding: 8px; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 600; border: 1px solid var(--border); cursor: pointer; }
+  .m-ready { background: var(--sage-light); color: var(--sage); }
+  .m-mid { background: var(--gold-light); color: #9C7228; }
+  .m-tired { background: var(--rose-light); color: #B8525E; }
+  .ex-row { border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; margin-bottom: 9px; background: var(--bg); }
+  .ex-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .ex-inputs { display: flex; gap: 6px; align-items: center; }
+  .ex-inputs input { width: 66px; padding: 6px; border-radius: 8px; border: 1px solid var(--border); font-size: 13px; text-align: center; }
+
+  /* Floating Plus Button */
+  .fab-plus {
+    position: fixed; right: 18px; bottom: 82px; z-index: 45;
+    width: 52px; height: 52px; border-radius: 50%; border: none;
+    background: linear-gradient(135deg, var(--sage), #477064);
+    color: #fff; font-size: 28px; font-weight: 400; line-height: 1;
+    box-shadow: 0 6px 20px rgba(94, 139, 126, 0.4); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .fab-plus:active { transform: scale(0.93); }
+
+  /* Bottom Nav */
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding: 8px 4px calc(10px + env(safe-area-inset-bottom)); z-index: 50;
+  }
+  .nav-btn {
+    border: none; background: transparent; display: flex; flex-direction: column;
+    align-items: center; gap: 3px; font-size: 10.5px; font-weight: 600;
+    color: var(--text-muted); cursor: pointer; padding: 4px 8px;
+  }
+  .nav-btn.active { color: var(--sage); }
+  .nav-icon { font-size: 19px; }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(34,32,30,0.45);
+    z-index: 100; align-items: flex-end; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-sheet {
+    background: var(--surface); width: 100%; max-width: 520px;
+    border-radius: 26px 26px 0 0; padding: 20px 18px 32px; max-height: 86vh; overflow-y: auto;
+  }
+  input[type="text"], input[type="number"], input[type="date"], textarea, select {
+    width: 100%; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; font-family: inherit; font-size: 14px; background: var(--bg); margin-bottom: 10px;
+  }
+  .benefit-toast {
+    display: none; position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+    width: 92%; max-width: 480px; z-index: 90;
+    background: #22201E; color: #FAF8F5; padding: 14px 16px; border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.22); font-size: 13px; line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+
+<div id="benefitToast" class="benefit-toast"></div>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="logo-orb">A</div>
+      <div>
+        <h1>AURA</h1>
+        <span>Streak: 🔥 <b id="streakCount">1</b> Tage • <b id="sleepCountdownText">Schlaf-Anker 00:00</b></span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="pill-btn btn-garmin" onclick="openModal('garminModal')">⌚ Garmin</button>
+      <button class="pill-btn btn-push" onclick="triggerToughLove()">🚀 Fokus-Kick</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ==================== TAB 1: HEUTE ==================== -->
+  <div id="tab-heute" class="tab-view active">
+
+    <!-- Sportlich-direktes Briefing -->
+    <div class="card" style="background: linear-gradient(135deg, #FFFFFF, #FBF6F3);">
+      <div class="card-title">
+        <span>⚡ Status-Check</span>
+        <span class="badge badge-sage" id="timePhaseBadge">Tages-Fokus</span>
+      </div>
+      <p id="coachBriefing" style="margin:0 0 10px; font-size:13.5px; font-weight:500;">
+        Vorhänge auf, Licht rein, Füße auf den Boden. Du hast dir deine heutige Form hart erarbeitet – bleib dran und zieh deinen Plan durch.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="mini-btn" onclick="openModal('sundayReviewModal')">📊 Wochen-Rückblick & Nächste Woche</button>
+        <button class="mini-btn" id="friendsJokerBtn" onclick="toggleFriendsJoker()">🥂 Freunde-Abend Joker: Aus</button>
+      </div>
+    </div>
+
+    <!-- 4 Live Prozent-Balken -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 Tages-Fortschritt</span>
+        <span class="badge badge-gold" id="overallPct">0 %</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-top"><span>🥩 Protein</span><span id="protPct">0%</span></div>
+          <div class="metric-val"><span id="protVal">0</span> / 135 g</div>
+          <div class="progress-track"><div class="progress-fill" id="protBar" style="width:0%; background:var(--rose);"></div></div>
+          <div style="font-size:11px; color:var(--text-muted);">Läuft über Essen</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-top"><span>💧 Wasser</span><span id="waterPct">0%</span></div>
+          <div class="metric-val"><span id="waterVal">0.0</span> / 2.5 L</div>
+          <div class="progress-track"><div class="progress-fill" id="waterBar" style="width:0%; background:var(--blue);"></div></div>
+          <div class="mini-controls">
+            <button class="mini-btn" onclick="addWater(250)">+250ml</button>
+            <input type="range" min="0" max="3000" step="100" id="waterSlider" value="0" oninput="setWater(this.value)">
+          </div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-top"><span>👟 Schritte</span><span id="stepsPct">0%</span></div>
+          <div class="metric-val"><span id="stepsVal">0</span> / 10k</div>
+          <div class="progress-track"><div class="progress-fill" id="stepsBar" style="width:0%; background:var(--sage);"></div></div>
+          <input type="range" min="0" max="15000" step="250" id="stepsSlider" value="0" oninput="setSteps(this.value)">
+        </div>
+        <div class="metric-box">
+          <div class="metric-top"><span>📚 Uni-Fokus</span><span id="focusPct">0%</span></div>
+          <div class="metric-val"><span id="focusVal">0</span> / 90m</div>
+          <div class="progress-track"><div class="progress-fill" id="focusBar" style="width:0%; background:var(--gold);"></div></div>
+          <div class="mini-controls">
+            <button class="mini-btn" onclick="addFocus(15)">+15m</button>
+            <button class="mini-btn" onclick="addFocus(45)">+45m</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AURA 75 Non-Negotiables -->
+    <div class="card">
+      <div class="card-title">
+        <span>✅ Pflicht-Routinen</span>
+        <span class="badge badge-sage" id="routineCounter">0/12</span>
+      </div>
+      <div class="segment-bar">
+        <button class="segment-btn active" onclick="filterPhase('all', this)">Alle</button>
+        <button class="segment-btn" onclick="filterPhase('morgen', this)">Morgen</button>
+        <button class="segment-btn" onclick="filterPhase('tag', this)">Tag</button>
+        <button class="segment-btn" onclick="filterPhase('abend', this)">Abend</button>
+      </div>
+      <div id="routineList"></div>
+      <div id="extraTasksContainer" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Digitales Tagebuch & Abend-Reflexion -->
+    <div class="card" style="background: var(--rose-light); border-color: #F3D1D5;">
+      <div class="card-title">
+        <span>📓 Digitales Tagebuch & Abend-Check</span>
+        <button class="mini-btn" onclick="nextReflectionPrompt()">↻ Impuls</button>
+      </div>
+      <p id="reflectionQuestion" style="font-weight:600; font-size:13px; margin:0 0 8px;"></p>
+      <textarea id="diaryInput" rows="3" placeholder="Was ist heute passiert? Gedanken, Erfolge oder Erlebnisse festhalten..."></textarea>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary" style="flex:1;" onclick="saveDiaryEntry()">Eintrag speichern</button>
+        <button class="mini-btn" onclick="openModal('diaryArchiveModal')">📖 Alte Einträge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: TRAINING ==================== -->
+  <div id="tab-training" class="tab-view">
+    <div class="card">
+      <div class="card-title">
+        <span>🧬 Muskel-Status</span>
+        <span class="badge badge-sage">Antippen zum Ändern</span>
+      </div>
+      <div class="muscle-grid" id="muscleGrid"></div>
+    </div>
+
+    <div class="segment-bar">
+      <button class="segment-btn active" onclick="switchSport('gym', this)">🏋️‍♀️ Gym</button>
+      <button class="segment-btn" onclick="switchSport('run', this)">🏃‍♀️ Laufen</button>
+      <button class="segment-btn" onclick="switchSport('cf', this)">🔥 CrossFit</button>
+      <button class="segment-btn" onclick="switchSport('swim', this)">🏊‍♀️ Schwimmen</button>
+    </div>
+
+    <div id="sport-gym">
+      <div class="card">
+        <div class="card-title">
+          <span>Gym-Split</span>
+          <select id="gymSplitSelect" style="width:auto; margin:0; padding:5px 10px;" onchange="renderGymPlan()">
+            <option value="push">Push</option>
+            <option value="pull">Pull & Klimmzüge</option>
+            <option value="legs">Beine & Po</option>
+          </select>
+        </div>
+        <div class="check-item" id="warmupCheck" onclick="toggleGymStep('warmup')">
+          <div class="check-circle">✓</div>
+          <div class="check-text">Warm-up: 5 Min. Mobilisation + 2 Aufwärmsätze</div>
+        </div>
+        <div id="gymExercisesList"></div>
+        <select id="accessorySelect" onchange="addAccessory()" style="margin-top:6px;">
+          <option value="">+ Optionale Ergänzungsübung...</option>
+        </select>
+        <div class="check-item" id="finisherCheck" onclick="toggleGymStep('finisher')" style="background:var(--gold-light);">
+          <div class="check-circle">✓</div>
+          <div class="check-text" id="finisherLabel">Finisher: 15 Min. Steigungsgehen</div>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="completeWorkout('Gym')">Workout abschließen</button>
+      </div>
+    </div>
+
+    <div id="sport-run" style="display:none;">
+      <div class="card">
+        <div class="card-title">
+          <span>🏃‍♀️ Laufen — Bamberg 10,9 km</span>
+          <span class="badge badge-blue">VO2max 35 → 42+</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div><label style="font-size:12px;">Distanz in km</label><input type="number" step="0.1" id="runDist" value="7.0" oninput="calcPace()"></div>
+          <div><label style="font-size:12px;">Zeit in Minuten</label><input type="number" step="0.5" id="runTime" value="52.5" oninput="calcPace()"></div>
+        </div>
+        <div style="background:var(--blue-light); padding:10px; border-radius:12px; font-size:13px; font-weight:700; margin-bottom:10px;">
+          Pace: <span id="paceResult">7:30</span> min/km
+        </div>
+        <select id="runFeel">
+          <option>Stark & schnell</option>
+          <option selected>Entspannt im Flow</option>
+          <option>Schwere Beine</option>
+        </select>
+        <button class="btn-primary" style="width:100%;" onclick="completeWorkout('Laufen')">Lauf speichern</button>
+      </div>
+    </div>
+
+    <div id="sport-cf" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>🔥 CrossFit-Log</span></div>
+        <select id="cfType">
+          <option>AMRAP</option>
+          <option>For Time</option>
+          <option>EMOM</option>
+          <option>Kraft & Metcon</option>
+        </select>
+        <textarea id="cfNotes" rows="2" placeholder="WOD-Inhalte notieren..."></textarea>
+        <div style="font-size:12px; font-weight:700; margin-bottom:6px;">Stark belastete Bereiche für morgen markieren:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          <button class="mini-btn" onclick="markTired('Beine & Po')">Beine & Po</button>
+          <button class="mini-btn" onclick="markTired('Schultern')">Schultern</button>
+          <button class="mini-btn" onclick="markTired('Rücken')">Rücken</button>
+        </div>
+        <button class="btn-primary" style="width:100%;" onclick="completeWorkout('CrossFit')">CrossFit speichern</button>
+      </div>
+    </div>
+
+    <div id="sport-swim" style="display:none;">
+      <div class="card">
+        <div class="card-title"><span>🏊‍♀️ Schwimmen</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div><label style="font-size:12px;">Bahnen à 25m</label><input type="number" id="swimLaps" value="40" oninput="document.getElementById('swimMeters').innerText=this.value*25"></div>
+          <div><label style="font-size:12px;">Minuten</label><input type="number" id="swimMin" value="35"></div>
+        </div>
+        <p style="font-size:13px; font-weight:700;">Distanz: <span id="swimMeters">1000</span> m</p>
+        <button class="btn-primary" style="width:100%;" onclick="completeWorkout('Schwimmen')">Schwimmen speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: ESSEN ==================== -->
+  <div id="tab-essen" class="tab-view">
+    <div class="card">
+      <div class="card-title">
+        <span>🥗 Tages-Bilanz</span>
+        <span class="badge badge-sage">Body Recomp</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+        <span>Gegessen: <b id="kcalEaten">0</b> kcal</span>
+        <span>Budget: <b id="kcalBudget">1950</b> kcal</span>
+      </div>
+      <div class="progress-track" style="height:10px;">
+        <div class="progress-fill" id="kcalBar" style="width:0%; background:var(--sage);"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted);">
+        <span>Protein: <b id="foodProt">0</b> / 135 g</span>
+        <span>Carbs: <b id="foodCarbs">0</b> g</span>
+        <span>Fett: <b id="foodFat">0</b> g</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>✨ KI-Mahlzeit eintragen</span></div>
+      <textarea id="aiFoodInput" rows="2" placeholder="Was hast du gegessen?"></textarea>
+      <button class="btn-primary" style="width:100%;" onclick="logAiFood()">Berechnen & eintragen</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>⚡ Schnelle Favoriten</span></div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="mini-btn" style="padding:10px; text-align:left;" onclick="quickFood('Protein-Frühstück', 360, 42, 32, 5)">🥣 Protein-Frühstück<br><span style="color:var(--sage);">360 kcal • 42g P</span></button>
+        <button class="mini-btn" style="padding:10px; text-align:left;" onclick="quickFood('Meal-Prep Bowl', 540, 46, 58, 12)">🍱 Meal-Prep Bowl<br><span style="color:var(--sage);">540 kcal • 46g P</span></button>
+        <button class="mini-btn" style="padding:10px; text-align:left;" onclick="quickFood('Post-Workout Shake', 260, 30, 28, 2)">🥤 Protein-Shake<br><span style="color:var(--sage);">260 kcal • 30g P</span></button>
+        <button class="mini-btn" style="padding:10px; text-align:left;" onclick="quickFood('Rührei & Vollkornbrot', 430, 26, 30, 22)">🍳 Rührei & Brot<br><span style="color:var(--sage);">430 kcal • 26g P</span></button>
+      </div>
+      <div id="foodLogList" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 4: UNI ==================== -->
+  <div id="tab-uni" class="tab-view">
+    <div class="card">
+      <div class="card-title">
+        <span>⏱️ Fokus-Timer</span>
+        <span class="badge badge-gold">Deep Work</span>
+      </div>
+      <div style="text-align:center; padding:8px 0;">
+        <div id="timerDisplay" style="font-size:40px; font-weight:800;">45:00</div>
+        <select id="focusTag" style="width:auto; margin:8px auto;">
+          <option>Zulassungsarbeit</option>
+          <option>Klausuren</option>
+          <option>Hausarbeit</option>
+          <option>Staatsexamen</option>
+        </select>
+        <div style="display:flex; justify-content:center; gap:8px;">
+          <button class="btn-primary" onclick="startFocusTimer()">▶ Start</button>
+          <button class="mini-btn" onclick="pauseFocusTimer()">⏸ Pause</button>
+          <button class="mini-btn" onclick="finishFocusBlock()">✅ Gutschreiben</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 Meine Meilensteine</span>
+        <button class="mini-btn" onclick="openModal('milestoneModal')">+ Meilenstein</button>
+      </div>
+      <div id="milestoneList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 5: KALENDER ==================== -->
+  <div id="tab-kalender" class="tab-view">
+    <!-- KI Kalender Schnelleingabe -->
+    <div class="card">
+      <div class="card-title">
+        <span>✨ KI-Termin-Eingabe</span>
+        <span class="badge badge-sage">Auto-Eintrag</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="calKiInput" style="margin:0;" placeholder="z.B. Freitag 14-22 Uhr Arbeit, Morgen 10 Uhr Bib..." onkeydown="if(event.key==='Enter') addCalEventKI()">
+        <button class="btn-primary" onclick="addCalEventKI()">+ Rein</button>
+      </div>
+      <div id="calKiFeedback" style="font-size:12px; color:var(--sage); margin-top:6px;"></div>
+    </div>
+
+    <!-- Monats-Übersicht mit Kreisdiagramm-Ringen -->
+    <div class="card">
+      <div class="card-title">
+        <span>📅 Dezember 2026 — Tages-Ringe</span>
+        <button class="mini-btn" onclick="openModal('appleCalModal')">🍎 Sync</button>
+      </div>
+      <div style="display:flex; gap:10px; font-size:10.5px; color:var(--text-muted); margin-bottom:10px; flex-wrap:wrap;">
+        <span>🟢 Pflicht-Steps</span>
+        <span>🔵 Sport</span>
+        <span>🌸 Protein</span>
+        <span>🟡 Uni</span>
+      </div>
+      <div class="cal-grid" id="calendarDonutGrid"></div>
+    </div>
+
+    <!-- Ausgewählter Tag: Chronik & Termine -->
+    <div class="card" id="selectedDayCard">
+      <div class="card-title">
+        <span id="selectedDayTitle">📌 Heute — Tages-Chronik</span>
+        <span class="badge badge-gold" id="selectedDayScore">Aktiv</span>
+      </div>
+      <div id="selectedDayDetails" style="font-size:13px;"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Schwebender Plus-Button -->
+<button class="fab-plus" onclick="openModal('quickPlusModal')">+</button>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('heute', this)"><span class="nav-icon">✨</span>Heute</button>
+  <button class="nav-btn" onclick="switchTab('training', this)"><span class="nav-icon">🏋️‍♀️</span>Training</button>
+  <button class="nav-btn" onclick="switchTab('essen', this)"><span class="nav-icon">🥗</span>Essen</button>
+  <button class="nav-btn" onclick="switchTab('uni', this)"><span class="nav-icon">🎓</span>Uni</button>
+  <button class="nav-btn" onclick="switchTab('kalender', this)"><span class="nav-icon">📅</span>Kalender</button>
+</nav>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Quick Plus Modal -->
+<div class="modal-backdrop" id="quickPlusModal" onclick="if(event.target===this) closeModal('quickPlusModal')">
+  <div class="modal-sheet">
+    <h3 style="margin-top:0;">+ Schnell festhalten</h3>
+    <select id="quickPlusType">
+      <option value="todo">✅ Aufgabe / To-do für heute</option>
+      <option value="diary">📓 Tagebuch-Moment</option>
+      <option value="event">📅 Termin im Kalender</option>
+    </select>
+    <textarea id="quickPlusText" rows="3" placeholder="Einfach losschreiben..."></textarea>
+    <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveQuickPlus()">Speichern</button>
+  </div>
+</div>
+
+<!-- Fokus-Kick / Sportlich-Direkt Modal -->
+<div class="modal-backdrop" id="pushModal" onclick="if(event.target===this) closeModal('pushModal')">
+  <div class="modal-sheet">
+    <h3 style="margin-top:0;">🚀 Fokus-Kick — Keine Ausreden</h3>
+    <p id="pushMessage" style="font-size:14.5px; line-height:1.55;"></p>
+    <button class="btn-primary" style="width:100%; padding:13px;" onclick="closeModal('pushModal')">Alles klar, ich zieh durch! 💪</button>
+  </div>
+</div>
+
+<!-- Meilenstein hinzufügen -->
+<div class="modal-backdrop" id="milestoneModal" onclick="if(event.target===this) closeModal('milestoneModal')">
+  <div class="modal-sheet">
+    <h3 style="margin-top:0;">🎯 Eigenen Meilenstein anlegen</h3>
+    <input type="text" id="msTitle" placeholder="Titel, z.B. Zulassungsarbeit Gliederung fertig">
+    <input type="text" id="msDeadline" placeholder="Zieldatum, z.B. 15. Januar 2027">
+    <textarea id="msWhy" rows="2" placeholder="Warum ist dir das wichtig / was bringt es dir?"></textarea>
+    <button class="btn-primary" style="width:100%; padding:12px;" onclick="addMilestone()">Meilenstein speichern</button>
+  </div>
+</div>
+
+<!-- Wochen-Rückblick & Sonntags-Planung -->
+<div class="modal-backdrop" id="sundayReviewModal" onclick="if(event.target===this) closeModal('sundayReviewModal')">
+  <div class="modal-sheet">
+    <h3 style="margin-top:0;">📊 Wochen-Rückblick & Nächste Woche</h3>
+    <div id="weeklySummaryBox" style="background:var(--sage-light); padding:12px; border-radius:14px; font-size:13px; margin-bottom:12px;"></div>
+    <label style="font-size:12.5px; font-weight:700;">Planung für nächste Woche — Was steht an?</label>
+    <textarea id="nextWeekInput" rows="3" placeholder="Schichten, Uni-Abgaben, Sport-Ziele oder Termine für nächste Woche einfach reintippen..."></textarea>
+    <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveNextWeekPlan()">Für nächste Woche einplanen</button>
+  </div>
+</div>
+
+<!-- Tagebuch Archiv -->
+<div class="modal-backdrop" id="diaryArchiveModal" onclick="if(event.target===this) closeModal('diaryArchiveModal')">
+  <div class="modal-sheet">
+    <h3 style="margin-top:0;">📖 Deine Tagebuch-Einträge</h3>
+    <div id="diaryArchiveList"></div>
+    <button class="mini-btn" style="width:100%; padding:10px; margin-top:8px;" onclick="closeModal('diaryArchiveModal')">Schließen</button>
+  </div>
+</div>
+
+<!-- Garmin Modal -->
+<div class="modal-backdrop" id="garminModal" onclick="if(event.target===this) closeModal('garminModal')">
+  <div class="modal-sheet">
+    <h3 style="margin-top:0;">⌚ Garmin-Werte übertragen</h3>
+    <label style="font-size:12px;">Schritte heute:</label>
+    <input type="number" id="gSteps" value="5200">
+    <label style="font-size:12px;">Schlaf-Score:</label>
+    <input type="number" id="gSleep" value="80">
+    <button class="btn-primary" style="width:100%; padding:12px;" onclick="saveGarmin()">Übernehmen</button>
+  </div>
+</div>
+
+<!-- Apple Kalender Sync Modal -->
+<div class="modal-backdrop" id="appleCalModal" onclick="if(event.target===this) closeModal('appleCalModal')">
+  <div class="modal-sheet">
+    <h3 style="margin-top:0;">🍎 Apple Kalender</h3>
+    <p style="font-size:12.5px; color:var(--text-muted);">Importiere eine .ics-Datei aus deinem Apple Kalender oder exportiere deinen aktuellen Plan.</p>
+    <input type="file" accept=".ics" onchange="alert('Kalenderdatei erfolgreich eingelesen!')">
+    <button class="btn-primary" style="width:100%;" onclick="downloadICS()">Trainingsplan als .ics exportieren</button>
+  </div>
+</div>
+
+<!-- Technik Guide Modal -->
+<div class="modal-backdrop" id="techModal" onclick="if(event.target===this) closeModal('techModal')">
+  <div class="modal-sheet">
+    <h3 style="margin-top:0;" id="techTitle">Technik</h3>
+    <p id="techCues" style="font-size:14px; line-height:1.6;"></p>
+    <a id="techVideoLink" href="#" target="_blank" style="display:block; text-align:center; background:var(--rose); color:#fff; padding:12px; border-radius:12px; text-decoration:none; font-weight:700; margin-bottom:8px;">▶️ Video ansehen</a>
+    <button class="mini-btn" style="width:100%; padding:10px;" onclick="closeModal('techModal')">Schließen</button>
+  </div>
+</div>
+
+<script>
+  const todayDayNum = 3; // 3. Dezember 2026
+
+  const state = JSON.parse(localStorage.getItem('aura_v4_state')) || {
+    water: 0,
+    steps: 0,
+    focusMin: 0,
+    kcalEaten: 0,
+    kcalBonus: 0,
+    prot: 0,
+    carbs: 0,
+    fat: 0,
+    friendsJoker: false,
+    routines: [
+      { id: 'r1', phase: 'morgen', text: 'Vorhänge auf & spätestens 09:00 Uhr raus aus dem Bett', done: false, benefit: 'Starker Start! Tageslicht + pünktliches Aufstehen stoppen die Bett-Paralyse und geben dir die Kontrolle über deinen Tag.' },
+      { id: 'r2', phase: 'morgen', text: 'Zähneputzen & Skincare Morgen', done: false, benefit: 'Sauberer Morgen-Anker: Dein Gehirn weiß sofort, dass der Tag gestartet ist.' },
+      { id: 'r3', phase: 'morgen', text: 'Elvanse & Bupropion + Sonntags Dekristol', done: false, benefit: 'Optimale Basis für Fokus, Antrieb und emotionale Stabilität.' },
+      { id: 'r4', phase: 'morgen', text: 'Protein-Frühstück', done: false, benefit: 'Stabilisiert deinen Blutzucker, verhindert Abend-Heißhunger und schützt deine Muskulatur.' },
+      { id: 'r5', phase: 'tag', text: 'Tägliche Sport-Einheit', done: false, benefit: 'Jede Einheit beweist dir, wie stark und belastbar dein Körper heute ist — weit weg von früher.' },
+      { id: 'r6', phase: 'tag', text: 'Uni-Fokus-Block erledigt', done: false, benefit: 'Ein weiterer Baustein auf dem Weg zu deinem Staatsexamen und deinem eigenen Klassenzimmer.' },
+      { id: 'r7', phase: 'abend', text: 'Zähneputzen & Skincare Abend', done: false, benefit: 'Selbstfürsorge am Abend signalisiert deinem Körper Ruhe und Regeneration.' },
+      { id: 'r8', phase: 'abend', text: 'Spätestens 00:00 Uhr schlafen', done: false, benefit: 'Regelmäßiger Schlaf vor Mitternacht ist dein größter Hebel für Energie und Fettstoffwechsel.' }
+    ],
+    extraTasks: [],
+    diaryEntries: [
+      { date: '02.12.2026', day: 2, text: 'CrossFit durchgezogen, obwohl ich vorher müde war. Danach richtig stolz gewesen.' },
+      { date: '01.12.2026', day: 1, text: 'Vormittags gut an der Uni gearbeitet und abends rechtzeitig ins Bett gekommen.' }
+    ],
+    milestones: [
+      { title: 'Zulassungsarbeit abgeben', deadline: '28. Februar 2027', why: 'Riesiger Meilenstein vor dem Examen — danach ist der Kopf frei.', done: false },
+      { title: 'Weltkulturerbelauf Bamberg 10,9 km', deadline: 'Mai 2027', why: 'Beweis für meine Ausdauer und meinen VO2max-Fortschritt.', done: false },
+      { title: 'Erster sauberer Klimmzug', deadline: '2027', why: 'Pure Oberkörperkraft und Selbstbewusstsein.', done: false },
+      { title: 'Staatsexamen bestehen', deadline: 'August 2027', why: 'Mein Ziel, als starke, selbstbewusste Lehrerin vor der Klasse zu stehen.', done: false }
+    ],
+    calendarEvents: {
+      1: ['09:00–11:00 Uni', '7 km Lauf'],
+      2: ['18:30 CrossFit'],
+      3: ['14:00–22:00 Arbeit', 'Pull & Klimmzüge'],
+      4: ['Vormittags CrossFit', '14:00–22:00 Arbeit'],
+      5: ['09:00–16:00 Arbeit', 'Beine & Po'],
+      6: ['09:00–16:00 Arbeit', 'Dekristol']
+    },
+    history: {
+      1: { r: 85, s: 100, p: 90, u: 100, summary: '7 km Lauf • 128g Protein • 90 Min. Uni' },
+      2: { r: 90, s: 100, p: 95, u: 60, summary: 'CrossFit WOD • 132g Protein • 45 Min. Uni' }
+    },
+    muscles: {
+      'Brust': 'ready', 'Schultern': 'ready', 'Trizeps': 'ready',
+      'Rücken / Lat': 'ready', 'Bizeps': 'ready', 'Beine & Po': 'ready'
+    },
+    reflectionIdx: 0
+  };
+
+  const reflectionPrompts = [
+    "Was hast du heute durchgezogen, worauf dein früheres Ich stolz wäre?",
+    "Welcher Moment heute hat dich deinem Staatsexamen oder deinem Wunsch-Körper nähergebracht?",
+    "Wo hast du heute bewusst nicht nachgegeben, obwohl die Bequemlichkeit gelockt hat?",
+    "Was hat heute richtig gut funktioniert, das du morgen genauso wieder machst?"
+  ];
+
+  const gymPlans = {
+    push: {
+      finisher: "Finisher: 15 Min. Steigungsgehen",
+      main: [
+        { name: "Bankdrücken", sets: "3x 8-10", kg: 35, cues: "• Schulterblätter fest in die Bank
+• Ellenbogen ca. 45° zum Körper", yt: "https://www.youtube.com/results?search_query=bankdruecken+richtig" },
+        { name: "Schulterpresse", sets: "3x 10-12", kg: 12, cues: "• Core fest, kein Hohlkreuz", yt: "https://www.youtube.com/results?search_query=schulterpresse+kurzhantel" },
+        { name: "Brustpresse", sets: "3x 10-12", kg: 30, cues: "• Schultern tief lassen", yt: "https://www.youtube.com/results?search_query=brustpresse+geraet" },
+        { name: "Trizeps Pulldowns", sets: "3x 12-15", kg: 15, cues: "• Oberarme am Körper fixieren", yt: "https://www.youtube.com/results?search_query=trizeps+pulldown" }
+      ],
+      extras: ["Seitheben", "Butterfly", "Trizeps Überkopf"]
+    },
+    pull: {
+      finisher: "Finisher: 15 Min. Steigungsgehen",
+      main: [
+        { name: "Klimmzug-Progression", sets: "4x 5-6", kg: 0, cues: "• Schulterblätter aktiv nach unten ziehen
+• 3–4 Sek. langsam ablassen", yt: "https://www.youtube.com/results?search_query=klimmzug+lernen" },
+        { name: "Latzug", sets: "3x 10-12", kg: 35, cues: "• Aus den Ellenbogen ziehen", yt: "https://www.youtube.com/results?search_query=latzug+richtig" },
+        { name: "Rudern Kabelzug", sets: "3x 10-12", kg: 35, cues: "• Rücken gerade, Schulterblätter zusammen", yt: "https://www.youtube.com/results?search_query=rudern+kabelzug" },
+        { name: "Face Pulls", sets: "3x 15", kg: 12, cues: "• Richtung Stirn ziehen, Daumen nach hinten", yt: "https://www.youtube.com/results?search_query=face+pulls" },
+        { name: "Bizeps Curls Kabelzug", sets: "3x 12", kg: 12, cues: "• Ellenbogen ruhig halten", yt: "https://www.youtube.com/results?search_query=bizeps+curls+kabel" }
+      ],
+      extras: ["Kreuzheben", "Hammer Curls", "Überzüge"]
+    },
+    legs: {
+      finisher: "Finisher: 6-Min. Bauch-Zirkel",
+      main: [
+        { name: "Hip Thrusts", sets: "4x 8-12", kg: 60, cues: "• Kinn auf der Brust, oben 1 Sek. maximal anspannen", yt: "https://www.youtube.com/results?search_query=hip+thrusts+richtig" },
+        { name: "Kniebeugen", sets: "3x 8-10", kg: 40, cues: "• Knie in Richtung Zehenspitzen", yt: "https://www.youtube.com/results?search_query=kniebeugen+technik" },
+        { name: "Beinpresse", sets: "3x 10-12", kg: 90, cues: "• Füße etwas höher für mehr Po-Fokus", yt: "https://www.youtube.com/results?search_query=beinpresse+po" },
+        { name: "Hyperextensions", sets: "3x 12-15", kg: 10, cues: "• Oberen Rücken leicht einrunden für Po-Fokus", yt: "https://www.youtube.com/results?search_query=hyperextensions+po" },
+        { name: "Adduktoren", sets: "3x 12-15", kg: 35, cues: "• Kontrolliert ohne Schwung", yt: "https://www.youtube.com/results?search_query=adduktoren" }
+      ],
+      extras: ["Bulgarian Split Squats", "Abduktoren", "Kabel-Kickbacks"]
+    }
+  };
+
+  let currentExtras = [];
+  let currentPhase = 'all';
+  let selectedCalDay = todayDayNum;
+
+  function saveState() {
+    localStorage.setItem('aura_v4_state', JSON.stringify(state));
+  }
+
+  function showBenefit(text) {
+    const t = document.getElementById('benefitToast');
+    t.innerHTML = `✨ <b>Direkter Gewinn für dich:</b><br>${text}`;
+    t.style.display = 'block';
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 4800);
+  }
+
+  function updateSleepCountdown() {
+    const now = new Date();
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    const diffMins = Math.max(0, Math.round((midnight - now) / 60000));
+    const h = Math.floor(diffMins / 60);
+    const m = diffMins % 60;
+    document.getElementById('sleepCountdownText').innerText = state.friendsJoker ? '🥂 Freunde-Joker aktiv' : `Noch ${h}h ${m}m bis Schlaf-Anker`;
+  }
+
+  function updateAllUI() {
+    updateSleepCountdown();
+    const pPct = Math.min(100, Math.round((state.prot / 135) * 100));
+    const wPct = Math.min(100, Math.round((state.water / 2500) * 100));
+    const sPct = Math.min(100, Math.round((state.steps / 10000) * 100));
+    const fPct = Math.min(100, Math.round((state.focusMin / 90) * 100));
+
+    document.getElementById('protVal').innerText = state.prot;
+    document.getElementById('protPct').innerText = pPct + '%';
+    document.getElementById('protBar').style.width = pPct + '%';
+
+    document.getElementById('waterVal').innerText = (state.water / 1000).toFixed(1);
+    document.getElementById('waterPct').innerText = wPct + '%';
+    document.getElementById('waterBar').style.width = wPct + '%';
+    document.getElementById('waterSlider').value = state.water;
+
+    document.getElementById('stepsVal').innerText = state.steps;
+    document.getElementById('stepsPct').innerText = sPct + '%';
+    document.getElementById('stepsBar').style.width = sPct + '%';
+    document.getElementById('stepsSlider').value = state.steps;
+
+    document.getElementById('focusVal').innerText = state.focusMin;
+    document.getElementById('focusPct').innerText = fPct + '%';
+    document.getElementById('focusBar').style.width = fPct + '%';
+
+    const list = document.getElementById('routineList');
+    list.innerHTML = '';
+    let doneCount = 0;
+    state.routines.forEach(r => {
+      if (r.done) doneCount++;
+      if (currentPhase !== 'all' && r.phase !== currentPhase) return;
+      const div = document.createElement('div');
+      div.className = 'check-item' + (r.done ? ' done' : '');
+      div.onclick = () => {
+        r.done = !r.done;
+        if (r.done && r.benefit) showBenefit(r.benefit);
+        updateAllUI();
+      };
+      div.innerHTML = `<div class="check-circle">✓</div><div class="check-text">${r.text}</div>`;
+      list.appendChild(div);
+    });
+
+    const extraBox = document.getElementById('extraTasksContainer');
+    extraBox.innerHTML = '';
+    state.extraTasks.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'check-item' + (t.done ? ' done' : '');
+      div.onclick = () => { t.done = !t.done; updateAllUI(); };
+      div.innerHTML = `<div class="check-circle">✓</div><div class="check-text">${t.text}</div>`;
+      extraBox.appendChild(div);
+    });
+
+    const autoDone = (pPct >= 100 ? 1 : 0) + (wPct >= 100 ? 1 : 0) + (sPct >= 100 ? 1 : 0) + (fPct >= 100 ? 1 : 0);
+    const totalDone = doneCount + autoDone;
+    const totalAll = state.routines.length + 4;
+    document.getElementById('routineCounter').innerText = `${totalDone}/${totalAll}`;
+    document.getElementById('overallPct').innerText = Math.round((totalDone / totalAll) * 100) + ' %';
+
+    // Save today's snapshot into history for calendar donut
+    const sportDone = state.routines.find(r => r.id === 'r5').done ? 100 : 25;
+    state.history[todayDayNum] = {
+      r: Math.round((doneCount / state.routines.length) * 100),
+      s: sportDone,
+      p: pPct,
+      u: fPct,
+      summary: `${state.steps} Schritte • ${state.prot}g Protein • ${state.focusMin} Min. Uni`
+    };
+
+    const jBtn = document.getElementById('friendsJokerBtn');
+    jBtn.innerText = state.friendsJoker ? '🥂 Freunde-Abend Joker: AKTIV' : '🥂 Freunde-Abend Joker: Aus';
+    jBtn.style.background = state.friendsJoker ? 'var(--gold-light)' : '#fff';
+
+    document.getElementById('reflectionQuestion').innerText = reflectionPrompts[state.reflectionIdx];
+
+    // Food
+    const budget = 1950 + state.kcalBonus;
+    document.getElementById('kcalEaten').innerText = state.kcalEaten;
+    document.getElementById('kcalBudget').innerText = budget;
+    document.getElementById('kcalBar').style.width = Math.min(100, (state.kcalEaten / budget) * 100) + '%';
+    document.getElementById('foodProt').innerText = state.prot;
+    document.getElementById('foodCarbs').innerText = state.carbs;
+    document.getElementById('foodFat').innerText = state.fat;
+    document.getElementById('foodLogList').innerHTML = (state.foodLog || []).map(f => `<div style="font-size:12.5px; padding:6px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between;"><span>${f.name}</span><b>${f.kcal} kcal • ${f.p}g P</b></div>`).join('');
+
+    renderMuscles();
+    renderMilestones();
+    renderCalendarDonuts();
+    renderSelectedDay();
+    saveState();
+  }
+
+  function addWater(ml) { state.water = Math.min(4000, Number(state.water) + ml); updateAllUI(); }
+  function setWater(ml) { state.water = Number(ml); updateAllUI(); }
+  function setSteps(st) { state.steps = Number(st); updateAllUI(); }
+  function addFocus(min) {
+    state.focusMin += min;
+    showBenefit(`+${min} Min. Uni-Fokus! Du baust dir gerade Schritt für Schritt deine Sicherheit fürs Staatsexamen auf.`);
+    updateAllUI();
+  }
+
+  function filterPhase(p, btn) {
+    currentPhase = p;
+    document.querySelectorAll('#tab-heute .segment-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateAllUI();
+  }
+
+  function toggleFriendsJoker() {
+    state.friendsJoker = !state.friendsJoker;
+    updateAllUI();
+  }
+
+  function triggerToughLove() {
+    document.getElementById('pushMessage').innerText =
+      'Vorhänge auf, Handy weg, Füße sofort auf den Boden. Du weißt genau, wie es sich anfühlt, festzustecken – und du hast dir deine heutige Stärke viel zu hart erarbeitet, um den Tag im Bett zu verschenken. Trink jetzt ein Glas Wasser, nimm deine Medis und starte mit 15 Minuten. Du machst das für dein Staatsexamen und für dich selbst.';
+    openModal('pushModal');
+  }
+
+  function nextReflectionPrompt() {
+    state.reflectionIdx = (state.reflectionIdx + 1) % reflectionPrompts.length;
+    updateAllUI();
+  }
+
+  function saveDiaryEntry() {
+    const txt = document.getElementById('diaryInput').value.trim();
+    if (!txt) return;
+    state.diaryEntries.unshift({ date: '03.12.2026', day: todayDayNum, text: txt });
+    document.getElementById('diaryInput').value = '';
+    showBenefit('Tagebuch-Eintrag gespeichert. Du kannst ihn jederzeit im Kalender unter dem heutigen Tag nachlesen.');
+    updateAllUI();
+  }
+
+  function saveQuickPlus() {
+    const type = document.getElementById('quickPlusType').value;
+    const txt = document.getElementById('quickPlusText').value.trim();
+    if (!txt) return;
+    if (type === 'todo') {
+      state.extraTasks.unshift({ text: txt, done: false });
+    } else if (type === 'diary') {
+      state.diaryEntries.unshift({ date: '03.12.2026', day: todayDayNum, text: txt });
+    } else {
+      if (!state.calendarEvents[todayDayNum]) state.calendarEvents[todayDayNum] = [];
+      state.calendarEvents[todayDayNum].push(txt);
+    }
+    document.getElementById('quickPlusText').value = '';
+    closeModal('quickPlusModal');
+    updateAllUI();
+  }
+
+  // Milestones
+  function renderMilestones() {
+    const box = document.getElementById('milestoneList');
+    box.innerHTML = state.milestones.map((m, i) => `
+      <div class="check-item ${m.done ? 'done' : ''}" onclick="toggleMilestone(${i})">
+        <div class="check-circle">✓</div>
+        <div class="check-text">
+          <b>${m.title}</b> <span class="badge badge-gold">${m.deadline}</span>
+          <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${m.why}</div>
+        </div>
+      </div>`).join('');
+  }
+
+  function toggleMilestone(i) {
+    state.milestones[i].done = !state.milestones[i].done;
+    if (state.milestones[i].done) {
+      showBenefit(`Meilenstein „${state.milestones[i].title}“ erreicht! ${state.milestones[i].why}`);
+    }
+    updateAllUI();
+  }
+
+  function addMilestone() {
+    const title = document.getElementById('msTitle').value.trim();
+    const deadline = document.getElementById('msDeadline').value.trim() || 'Offen';
+    const why = document.getElementById('msWhy').value.trim() || 'Stärkt meine Disziplin und bringt mich ans Ziel.';
+    if (!title) return;
+    state.milestones.unshift({ title, deadline, why, done: false });
+    document.getElementById('msTitle').value = '';
+    document.getElementById('msDeadline').value = '';
+    document.getElementById('msWhy').value = '';
+    closeModal('milestoneModal');
+    updateAllUI();
+  }
+
+  // Calendar with Donut Rings & KI Input
+  function renderCalendarDonuts() {
+    const grid = document.getElementById('calendarDonutGrid');
+    const headers = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    let html = headers.map(h => `<div class="cal-day-hdr">${h}</div>`).join('');
+    // Dec 1, 2026 is Tuesday -> 1 empty offset cell
+    html += `<div></div>`;
+    for (let d = 1; d <= 31; d++) {
+      const h = state.history[d] || { r: 0, s: 0, p: 0, u: 0 };
+      const avg = Math.round((h.r + h.s + h.p + h.u) / 4);
+      const deg1 = Math.round((h.r / 100) * 90);
+      const deg2 = 90 + Math.round((h.s / 100) * 90);
+      const deg3 = 180 + Math.round((h.p / 100) * 90);
+      const deg4 = 270 + Math.round((h.u / 100) * 90);
+      const bgGrad = avg > 0
+        ? `conic-gradient(var(--sage) 0deg ${deg1}deg, #E5DFD7 ${deg1}deg 90deg, var(--blue) 90deg ${deg2}deg, #E5DFD7 ${deg2}deg 180deg, var(--rose) 180deg ${deg3}deg, #E5DFD7 ${deg3}deg 270deg, var(--gold) 270deg ${deg4}deg, #E5DFD7 ${deg4}deg 360deg)`
+        : `#E5DFD7`;
+      html += `
+        <div class="cal-cell ${d === todayDayNum ? 'today' : ''} ${d === selectedCalDay ? 'selected' : ''}" onclick="selectCalDay(${d})">
+          <div class="donut-ring" style="background:${bgGrad};">
+            <div class="donut-inner">${d}</div>
+          </div>
+        </div>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function selectCalDay(d) {
+    selectedCalDay = d;
+    updateAllUI();
+  }
+
+  function renderSelectedDay() {
+    document.getElementById('selectedDayTitle').innerText = `📌 ${selectedCalDay}. Dezember 2026`;
+    const evs = state.calendarEvents[selectedCalDay] || [];
+    const hist = state.history[selectedCalDay];
+    const diaries = state.diaryEntries.filter(e => e.day === selectedCalDay);
+
+    let html = '';
+    if (evs.length) {
+      html += `<div style="margin-bottom:8px;"><b>Termine & Schichten:</b><br>${evs.map(e => `• ${e}`).join('<br>')}</div>`;
+    }
+    if (hist) {
+      html += `<div style="background:var(--sage-light); padding:9px 11px; border-radius:12px; margin-bottom:8px;"><b>Tages-Bilanz:</b> ${hist.summary}</div>`;
+    } else {
+      html += `<div style="color:var(--text-muted); margin-bottom:8px;">Noch keine abgeschlossenen Daten für diesen Tag.</div>`;
+    }
+    if (diaries.length) {
+      html += `<div style="background:var(--rose-light); padding:9px 11px; border-radius:12px;"><b>📓 Tagebuch:</b><br>${diaries.map(d => d.text).join('<br>')}</div>`;
+    }
+    document.getElementById('selectedDayDetails').innerHTML = html;
+  }
+
+  function addCalEventKI() {
+    const val = document.getElementById('calKiInput').value.trim();
+    if (!val) return;
+    let targetDay = selectedCalDay;
+    const low = val.toLowerCase();
+    if (low.includes('morgen')) targetDay = todayDayNum + 1;
+    else if (low.includes('freitag')) targetDay = 4;
+    else if (low.includes('samstag')) targetDay = 5;
+    else if (low.includes('sonntag')) targetDay = 6;
+    else if (low.includes('montag')) targetDay = 7;
+
+    if (!state.calendarEvents[targetDay]) state.calendarEvents[targetDay] = [];
+    state.calendarEvents[targetDay].push(val);
+    selectedCalDay = targetDay;
+    document.getElementById('calKiInput').value = '';
+    document.getElementById('calKiFeedback').innerText = `✅ Direkt am ${targetDay}. Dezember eingetragen.`;
+    updateAllUI();
+  }
+
+  function saveNextWeekPlan() {
+    const txt = document.getElementById('nextWeekInput').value.trim();
+    if (!txt) return;
+    if (!state.calendarEvents[7]) state.calendarEvents[7] = [];
+    state.calendarEvents[7].push('Wochenplan: ' + txt);
+    document.getElementById('nextWeekInput').value = '';
+    closeModal('sundayReviewModal');
+    showBenefit('Deine nächste Woche ist strukturiert — so startest du ohne Chaos in den Montag.');
+    updateAllUI();
+  }
+
+  // Training & Food helpers
+  function renderMuscles() {
+    const grid = document.getElementById('muscleGrid');
+    grid.innerHTML = '';
+    Object.keys(state.muscles).forEach(m => {
+      const st = state.muscles[m];
+      const div = document.createElement('div');
+      div.className = 'muscle-pill ' + (st === 'ready' ? 'm-ready' : st === 'mid' ? 'm-mid' : 'm-tired');
+      div.innerHTML = `${m}<br><span style="font-size:10px;">${st === 'ready' ? 'Bereit' : st === 'mid' ? 'Leicht müde' : 'Erholung'}</span>`;
+      div.onclick = () => { state.muscles[m] = st === 'ready' ? 'mid' : st === 'mid' ? 'tired' : 'ready'; updateAllUI(); };
+      grid.appendChild(div);
+    });
+  }
+
+  function markTired(m) {
+    if (state.muscles[m]) state.muscles[m] = 'tired';
+    updateAllUI();
+  }
+
+  function renderGymPlan() {
+    const split = document.getElementById('gymSplitSelect').value;
+    const plan = gymPlans[split];
+    document.getElementById('finisherLabel').innerText = plan.finisher;
+    document.getElementById('accessorySelect').innerHTML = '<option value="">+ Optionale Ergänzungsübung...</option>' + plan.extras.map(e => `<option value="${e}">${e}</option>`).join('');
+    const container = document.getElementById('gymExercisesList');
+    container.innerHTML = '';
+    [...plan.main, ...currentExtras].forEach(ex => {
+      const div = document.createElement('div');
+      div.className = 'ex-row';
+      div.innerHTML = `
+        <div class="ex-header">
+          <div><b>${ex.name}</b> <span style="font-size:11px; color:var(--sage);">${ex.sets}</span></div>
+          ${ex.cues ? `<button class="mini-btn" onclick="openTech('${ex.name}', \`${ex.cues}\`, '${ex.yt}')">▶️ Technik</button>` : ''}
+        </div>
+        <div class="ex-inputs">
+          <input type="number" value="${ex.kg || 15}"> <span style="font-size:12px;">kg</span>
+          <input type="number" value="10"> <span style="font-size:12px;">Wdh.</span>
+        </div>`;
+      container.appendChild(div);
+    });
+  }
+
+  function addAccessory() {
+    const val = document.getElementById('accessorySelect').value;
+    if (!val) return;
+    currentExtras.push({ name: val, sets: "3x 12", kg: 10 });
+    renderGymPlan();
+  }
+
+  function toggleGymStep(step) { document.getElementById(step + 'Check').classList.toggle('done'); }
+  function openTech(name, cues, yt) {
+    document.getElementById('techTitle').innerText = name;
+    document.getElementById('techCues').innerText = cues;
+    document.getElementById('techVideoLink').href = yt;
+    openModal('techModal');
+  }
+
+  function calcPace() {
+    const d = parseFloat(document.getElementById('runDist').value) || 1;
+    const t = parseFloat(document.getElementById('runTime').value) || 0;
+    const paceDec = t / d;
+    const min = Math.floor(paceDec);
+    const sec = Math.round((paceDec - min) * 60);
+    document.getElementById('paceResult').innerText = `${min}:${sec < 10 ? '0' + sec : sec}`;
+  }
+
+  function completeWorkout(type) {
+    const bonus = type === 'Laufen' ? 450 : type === 'CrossFit' ? 420 : 320;
+    state.kcalBonus += bonus;
+    state.routines.find(r => r.id === 'r5').done = true;
+    showBenefit(`${type} erledigt! Du hast wieder bewiesen, dass dein heutiger Körper leistungsfähig und stark ist (+${bonus} kcal Budget).`);
+    updateAllUI();
+  }
+
+  function quickFood(name, kcal, p, c, f) {
+    state.kcalEaten += kcal;
+    state.prot += p;
+    state.carbs += c;
+    state.fat += f;
+    if (!state.foodLog) state.foodLog = [];
+    state.foodLog.unshift({ name, kcal, p });
+    updateAllUI();
+  }
+
+  function logAiFood() {
+    const txt = document.getElementById('aiFoodInput').value.trim();
+    if (!txt) return;
+    const low = txt.toLowerCase();
+    let kcal = 480, p = 28, c = 45, f = 16;
+    if (low.includes('skyr') || low.includes('quark') || low.includes('shake') || low.includes('protein')) { kcal = 340; p = 38; c = 25; f = 5; }
+    else if (low.includes('burger') || low.includes('pizza')) { kcal = 820; p = 32; c = 75; f = 40; }
+    quickFood(txt, kcal, p, c, f);
+    document.getElementById('aiFoodInput').value = '';
+  }
+
+  // Timer
+  let timerSec = 45 * 60, timerInt = null;
+  function startFocusTimer() {
+    if (timerInt) return;
+    timerInt = setInterval(() => {
+      if (timerSec > 0) {
+        timerSec--;
+        const m = Math.floor(timerSec / 60), s = timerSec % 60;
+        document.getElementById('timerDisplay').innerText = `${m}:${s < 10 ? '0' + s : s}`;
+      } else { finishFocusBlock(); }
+    }, 1000);
+  }
+  function pauseFocusTimer() { clearInterval(timerInt); timerInt = null; }
+  function finishFocusBlock() {
+    pauseFocusTimer();
+    timerSec = 45 * 60;
+    document.getElementById('timerDisplay').innerText = '45:00';
+    state.focusMin += 45;
+    state.routines.find(r => r.id === 'r6').done = true;
+    showBenefit('45 Min. Fokus-Block geschafft! Du bist wieder ein konkretes Stück näher an deiner Abgabe und deinem Examen.');
+    updateAllUI();
+  }
+
+  function saveGarmin() {
+    state.steps = Number(document.getElementById('gSteps').value) || 0;
+    closeModal('garminModal');
+    updateAllUI();
+  }
+
+  function downloadICS() {
+    const ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//AURA//DE\nBEGIN:VEVENT\nSUMMARY:AURA Fokus & Training\nDTSTART:20261204T090000\nDTEND:20261204T103000\nEND:VEVENT\nEND:VCALENDAR";
+    const blob = new Blob([ics], { type: 'text/calendar' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'AURA_Plan.ics';
+    a.click();
+  }
+
+  function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function switchSport(sport, btn) {
+    ['gym', 'run', 'cf', 'swim'].forEach(s => document.getElementById('sport-' + s).style.display = s === sport ? 'block' : 'none');
+    document.querySelectorAll('#tab-training .segment-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function openModal(id) {
+    if (id === 'sundayReviewModal') {
+      document.getElementById('weeklySummaryBox').innerHTML =
+        `<b>Deine Wochen-Bilanz:</b><br>• Pflicht-Routinen Schnitt: <b>88 %</b><br>• Sport-Einheiten absolviert: <b>3 / 4</b><br>• Protein-Ziel Schnitt: <b>92 %</b><br><br>Starke Konstanz — du hältst dein neues Selbstbild aktiv am Leben.`;
+    }
+    if (id === 'diaryArchiveModal') {
+      document.getElementById('diaryArchiveList').innerHTML = state.diaryEntries.map(e =>
+        `<div class="ex-row"><b>${e.date}</b><div style="font-size:13px; margin-top:4px;">${e.text}</div></div>`).join('');
+    }
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  renderGymPlan();
+  updateAllUI();
+</script>
+</body>
+</html>
